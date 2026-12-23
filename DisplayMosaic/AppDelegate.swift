@@ -1,10 +1,13 @@
 import AppKit
+import Combine
 import SwiftUI
 
+@MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
 
     private var statusItem: NSStatusItem!
     private let popover = NSPopover()
+    private var overlayObserver: AnyCancellable?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
@@ -43,6 +46,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         popover.contentViewController = hostingController
         popover.behavior = .transient
         popover.delegate = self
+
+        // モザイクをかけるときは、設定の画面が残らないよう動きを付けずに閉じる
+        overlayObserver = MosaicOverlayManager.shared.$isActive
+            .filter { $0 }
+            .sink { [weak self] _ in
+                guard let self, self.popover.isShown else { return }
+                self.popover.animates = false
+                self.popover.close()
+                self.popover.animates = true
+            }
     }
 
     @objc private func togglePopover() {

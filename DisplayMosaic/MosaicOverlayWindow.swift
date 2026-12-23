@@ -7,13 +7,16 @@ import Carbon.HIToolbox
 /// 前面のアプリを切り替えないため、解除すると元のアプリの操作へそのまま戻る
 final class MosaicOverlayWindow: NSPanel {
 
-    private let onDismiss: () -> Void
-    private let overlayView = MosaicOverlayView()
+    let display: Display
+    let overlayView = MosaicOverlayView()
 
-    init(frame: NSRect, onDismiss: @escaping () -> Void) {
+    private let onDismiss: () -> Void
+
+    init(display: Display, onDismiss: @escaping () -> Void) {
+        self.display = display
         self.onDismiss = onDismiss
         super.init(
-            contentRect: frame,
+            contentRect: display.frame,
             styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
             defer: false
@@ -29,7 +32,8 @@ final class MosaicOverlayWindow: NSPanel {
         worksWhenModal = true
         animationBehavior = .none
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
-        backgroundColor = .black
+        // 絵が入るまで（入らなければずっと）この色の板として画面を隠す
+        backgroundColor = .darkGray
 
         overlayView.dismissButton.target = self
         overlayView.dismissButton.action = #selector(dismiss)
@@ -49,8 +53,15 @@ final class MosaicOverlayWindow: NSPanel {
         }
     }
 
-    func show(image: NSImage) {
-        overlayView.imageView.image = image
+    func show(image: CGImage) {
+        overlayView.imageView.image = NSImage(cgImage: image, size: display.frame.size)
+        overlayView.messageLabel.isHidden = true
+    }
+
+    /// 取り込めなかった理由を板の上に出す
+    func show(message: String) {
+        overlayView.messageLabel.stringValue = message
+        overlayView.messageLabel.isHidden = false
     }
 
     @objc private func dismiss() {
@@ -62,6 +73,7 @@ final class MosaicOverlayWindow: NSPanel {
 final class MosaicOverlayView: NSView {
 
     let imageView = NSImageView()
+    let messageLabel = NSTextField(labelWithString: "")
     let dismissButton = DismissButton(
         title: NSLocalizedString("dismiss_mosaic_button", comment: ""),
         target: nil,
@@ -77,6 +89,12 @@ final class MosaicOverlayView: NSView {
         imageView.autoresizingMask = [.width, .height]
         addSubview(imageView)
 
+        messageLabel.font = .systemFont(ofSize: 20)
+        messageLabel.textColor = .white
+        messageLabel.isHidden = true
+        messageLabel.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(messageLabel)
+
         dismissButton.bezelStyle = .rounded
         dismissButton.controlSize = .large
         dismissButton.refusesFirstResponder = true
@@ -85,6 +103,8 @@ final class MosaicOverlayView: NSView {
         addSubview(dismissButton)
 
         NSLayoutConstraint.activate([
+            messageLabel.centerXAnchor.constraint(equalTo: centerXAnchor),
+            messageLabel.bottomAnchor.constraint(equalTo: dismissButton.topAnchor, constant: -24),
             dismissButton.centerXAnchor.constraint(equalTo: centerXAnchor),
             dismissButton.centerYAnchor.constraint(equalTo: centerYAnchor)
         ])
@@ -103,7 +123,7 @@ final class MosaicOverlayView: NSView {
 
     override func hitTest(_ point: NSPoint) -> NSView? {
         let hit = super.hitTest(point)
-        return hit === imageView ? self : hit
+        return hit === dismissButton ? hit : (hit == nil ? nil : self)
     }
 
     override func mouseMoved(with event: NSEvent) { revealButton() }

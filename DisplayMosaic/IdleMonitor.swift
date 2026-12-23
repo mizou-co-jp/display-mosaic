@@ -3,6 +3,7 @@ import CoreGraphics
 import Combine
 
 /// システムのアイドル時間を監視し、指定時間経過後にモザイクを自動適用する
+@MainActor
 final class IdleMonitor {
 
     static let shared = IdleMonitor()
@@ -32,7 +33,7 @@ final class IdleMonitor {
     }
 
     /// 0 分は「しない」。放置時間が何秒でもかけない
-    static func shouldActivate(idleSeconds: TimeInterval, minutes: Double) -> Bool {
+    nonisolated static func shouldActivate(idleSeconds: TimeInterval, minutes: Double) -> Bool {
         minutes > 0 && idleSeconds >= minutes * 60
     }
 
@@ -40,7 +41,7 @@ final class IdleMonitor {
         stopMonitoring()
 
         let timer = Timer(timeInterval: Self.checkInterval, repeats: true) { [weak self] _ in
-            self?.checkIdleTime()
+            MainActor.assumeIsolated { self?.checkIdleTime() }
         }
         // メニューや案内の表示中も止まらないように .common で動かす
         RunLoop.main.add(timer, forMode: .common)
