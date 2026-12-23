@@ -2,7 +2,7 @@
 
 ## 現状
 
-枝 `fix/reliability-1.2.3`。版は 1.2.3（9）。コードレビュー済み。公開（GitHub Releases・Homebrew）はまだ。
+1.2.3（9）を 2026-12-23 に公開済み（GitHub Releases・Homebrew）。Developer ID で署名し、Apple の公証も済み。Apple シリコン専用（1.2.2 と同じ）。
 
 - 先に全画面を不透明の板で覆い、取り込めた画面からモザイクに差し替える。失敗した画面は板のまま
 - 解除の手段は 3 つ: 窓が受け取る Esc、モザイク中だけ登録する Esc のホットキー、マウスを動かすと出るボタン
@@ -22,6 +22,6 @@
 
 ## 次にやること
 
-1. 上の未確認を実機で試す
-2. コードレビューの後、`project.pbxproj` の `MARKETING_VERSION` と `CURRENT_PROJECT_VERSION` を上げる
-3. リリースする
+1. 上の未確認を実機で試す。直すものがあれば枝を切って PR にする
+2. 次に出すときは `project.pbxproj` の `MARKETING_VERSION` と `CURRENT_PROJECT_VERSION` を上げ、`./scripts/release.sh <版>` を実行する
+3. GitHub Releases に zip を載せ、`mizou-co-jp/homebrew-tap` の `Casks/display-mosaic.rb` の版と sha256 を更新する
