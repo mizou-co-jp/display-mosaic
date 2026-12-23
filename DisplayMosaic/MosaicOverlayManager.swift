@@ -9,9 +9,7 @@ final class MosaicOverlayManager {
     @Published private(set) var isActive = false
 
     private var overlayWindows: [MosaicOverlayWindow] = []
-    private var localKeyMonitor: Any?
-
-    private static let escapeKeyCode: UInt16 = 53
+    private let escapeHotKey = EscapeHotKey()
 
     private init() {}
 
@@ -27,17 +25,20 @@ final class MosaicOverlayManager {
                 strength: settings.strength
             ) else { continue }
 
-            let window = MosaicOverlayWindow(screen: screen, image: mosaicImage)
-            window.makeKeyAndOrderFront(nil)
+            let window = MosaicOverlayWindow(frame: screen.frame) { [weak self] in self?.deactivate() }
+            window.show(image: mosaicImage)
+            window.orderFrontRegardless()
+            window.makeKey()
             overlayWindows.append(window)
         }
 
-        startKeyMonitoring()
+        // 窓がキー入力を失っても（別のアプリに切り替わるなど）Esc で解除できるようにする
+        escapeHotKey.start { [weak self] in self?.deactivate() }
         isActive = true
     }
 
     func deactivate() {
-        stopKeyMonitoring()
+        escapeHotKey.stop()
 
         for window in overlayWindows {
             window.orderOut(nil)
@@ -45,22 +46,5 @@ final class MosaicOverlayManager {
         overlayWindows.removeAll()
 
         isActive = false
-    }
-
-    private func startKeyMonitoring() {
-        localKeyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
-            if event.keyCode == Self.escapeKeyCode {
-                self?.deactivate()
-                return nil
-            }
-            return event
-        }
-    }
-
-    private func stopKeyMonitoring() {
-        if let monitor = localKeyMonitor {
-            NSEvent.removeMonitor(monitor)
-            localKeyMonitor = nil
-        }
     }
 }

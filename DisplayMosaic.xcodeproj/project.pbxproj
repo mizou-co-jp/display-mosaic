@@ -19,6 +19,7 @@
 		A1000000000000000000000B /* IdleMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000D; };
 		A1000000000000000000000C /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000E; };
 		A1000000000000000000001F /* MosaicFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001F; };
+		A1000000000000000000002F /* EscapeHotKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000002F; };
 /* End PBXBuildFile section */
 
 /* Begin PBXVariantGroup section */
@@ -50,6 +51,7 @@
 		A20000000000000000000010 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/Localizable.strings; sourceTree = "<group>"; };
 		A30000000000000000000001 /* DisplayMosaic.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DisplayMosaic.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A2000000000000000000001F /* MosaicFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MosaicFilter.swift; sourceTree = "<group>"; };
+		A2000000000000000000002F /* EscapeHotKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EscapeHotKey.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -86,6 +88,7 @@
 				A2000000000000000000000A /* DisplayMosaic.entitlements */,
 				A2000000000000000000000C /* ScreenRecordingPermission.swift */,
 				A2000000000000000000001F /* MosaicFilter.swift */,
+				A2000000000000000000002F /* EscapeHotKey.swift */,
 				A2000000000000000000000D /* IdleMonitor.swift */,
 				A2000000000000000000000E /* Localizable.strings */,
 			);
@@ -180,6 +183,7 @@
 				A10000070000000000000007 /* SettingsView.swift in Sources */,
 				A1000000000000000000000A /* ScreenRecordingPermission.swift in Sources */,
 				A1000000000000000000001F /* MosaicFilter.swift in Sources */,
+				A1000000000000000000002F /* EscapeHotKey.swift in Sources */,
 				A1000000000000000000000B /* IdleMonitor.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

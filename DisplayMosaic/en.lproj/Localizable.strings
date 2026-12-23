@@ -9,6 +9,7 @@
 "enable_mosaic" = "Enable Mosaic";
 "disable_mosaic" = "Disable Mosaic";
 "press_esc_to_dismiss" = "Press Esc to dismiss";
+"dismiss_mosaic_button" = "Dismiss Mosaic (Esc)";
 "auto_mosaic" = "Auto Mosaic";
 "off" = "Off";
 "minutes_format" = "%d min";

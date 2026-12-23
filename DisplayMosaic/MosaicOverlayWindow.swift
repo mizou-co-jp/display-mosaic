@@ -1,27 +1,126 @@
 import AppKit
+import Carbon.HIToolbox
 
-/// 画面全体を覆うモザイクオーバーレイウィンドウ
-final class MosaicOverlayWindow: NSWindow {
+/// 画面全体を覆うモザイクオーバーレイウィンドウ。
+///
+/// `.nonactivatingPanel` にしているので、他のアプリが前面のままでもキー入力を受け取れる。
+/// 前面のアプリを切り替えないため、解除すると元のアプリの操作へそのまま戻る
+final class MosaicOverlayWindow: NSPanel {
 
-    init(screen: NSScreen, image: NSImage) {
+    private let onDismiss: () -> Void
+    private let overlayView = MosaicOverlayView()
+
+    init(frame: NSRect, onDismiss: @escaping () -> Void) {
+        self.onDismiss = onDismiss
         super.init(
-            contentRect: screen.frame,
-            styleMask: .borderless,
+            contentRect: frame,
+            styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
             defer: false
         )
 
-        self.level = .statusBar + 1
-        self.isOpaque = true
-        self.hasShadow = false
-        self.ignoresMouseEvents = false
-        self.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-        self.backgroundColor = .black
+        // 開いたままのメニューやポップオーバーも隠れる高さ
+        level = .screenSaver
+        isOpaque = true
+        hasShadow = false
+        ignoresMouseEvents = false
+        hidesOnDeactivate = false
+        // 案内（モーダル）の表示中にかかっても解除できるようにする
+        worksWhenModal = true
+        animationBehavior = .none
+        collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
+        backgroundColor = .black
 
-        let imageView = NSImageView(frame: screen.frame)
-        imageView.image = image
+        overlayView.dismissButton.target = self
+        overlayView.dismissButton.action = #selector(dismiss)
+        contentView = overlayView
+    }
+
+    // 枠なしの窓は既定でキー入力を受け取れず、Esc が届かない
+    override var canBecomeKey: Bool { true }
+
+    // メニューバーの分だけ下げられないようにする
+    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
+
+    override func keyDown(with event: NSEvent) {
+        // Esc 以外は捨てる（隠れているアプリにも渡さない）
+        if event.keyCode == UInt16(kVK_Escape) {
+            dismiss()
+        }
+    }
+
+    func show(image: NSImage) {
+        overlayView.imageView.image = image
+    }
+
+    @objc private func dismiss() {
+        onDismiss()
+    }
+}
+
+/// モザイクの絵と、マウスを動かしたときだけ現れる解除ボタン
+final class MosaicOverlayView: NSView {
+
+    let imageView = NSImageView()
+    let dismissButton = DismissButton(
+        title: NSLocalizedString("dismiss_mosaic_button", comment: ""),
+        target: nil,
+        action: nil
+    )
+
+    private static let buttonDuration: TimeInterval = 4
+
+    init() {
+        super.init(frame: .zero)
+
         imageView.imageScaling = .scaleAxesIndependently
         imageView.autoresizingMask = [.width, .height]
-        self.contentView = imageView
+        addSubview(imageView)
+
+        dismissButton.bezelStyle = .rounded
+        dismissButton.controlSize = .large
+        dismissButton.refusesFirstResponder = true
+        dismissButton.isHidden = true
+        dismissButton.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(dismissButton)
+
+        NSLayoutConstraint.activate([
+            dismissButton.centerXAnchor.constraint(equalTo: centerXAnchor),
+            dismissButton.centerYAnchor.constraint(equalTo: centerYAnchor)
+        ])
+
+        addTrackingArea(NSTrackingArea(
+            rect: .zero,
+            options: [.mouseMoved, .activeAlways, .inVisibleRect],
+            owner: self
+        ))
     }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) は使わない") }
+
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        let hit = super.hitTest(point)
+        return hit === imageView ? self : hit
+    }
+
+    override func mouseMoved(with event: NSEvent) { revealButton() }
+    override func mouseDown(with event: NSEvent) { revealButton() }
+
+    private func revealButton() {
+        dismissButton.isHidden = false
+        NSObject.cancelPreviousPerformRequests(withTarget: self, selector: #selector(hideButton), object: nil)
+        perform(#selector(hideButton), with: nil, afterDelay: Self.buttonDuration)
+    }
+
+    @objc private func hideButton() {
+        dismissButton.isHidden = true
+    }
+}
+
+/// キー入力を持たない側の画面でも、1 回のクリックで押せるボタン
+final class DismissButton: NSButton {
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
