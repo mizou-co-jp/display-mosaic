@@ -143,6 +143,40 @@ func runChecks() async {
     check("かけ直した分は絵になる", fake.picturedIDs == [1, 2])
     fake.manager.deactivate()
 
+    // 画面の抜き差し・解像度の変更・復帰
+    fake.permission = true
+    fake.displays = [left]
+    fake.manager.activate()
+    await fake.finishCaptures(succeeding: [1])
+    fake.displays = [left, right]
+    NotificationCenter.default.post(name: NSApplication.didChangeScreenParametersNotification, object: nil)
+    await fake.settle()
+    check("つないだ画面を覆う", fake.visibleIDs == [1, 2] && fake.captures.map(\.id) == [2])
+    await fake.finishCaptures(succeeding: [])
+    NSWorkspace.shared.notificationCenter.post(name: NSWorkspace.didWakeNotification, object: nil)
+    await fake.settle()
+    check("復帰時は失敗した画面だけ取り込み直す", fake.captures.map(\.id) == [2])
+    await fake.finishCaptures(succeeding: [2])
+    check("取り込み直しで絵になる", fake.picturedIDs == [1, 2])
+
+    let resized = Display(id: 1, frame: NSRect(x: 0, y: 0, width: 1920, height: 1200))
+    fake.displays = [resized]
+    fake.manager.refresh()
+    await fake.settle()
+    check("解像度の変更に合わせ、外した画面の窓は片付ける",
+          fake.visibleIDs == [1] && fake.visible[0].frame == resized.frame
+            && fake.picturedIDs == [1] && fake.captures.map(\.id) == [1])
+    await fake.finishCaptures(succeeding: [1])
+    fake.displays = []
+    fake.manager.refresh()
+    fake.displays = [resized]
+    fake.manager.refresh()
+    check("画面が一度すべて消えても、戻れば覆う", fake.visibleIDs == [1] && fake.manager.isActive)
+    await fake.finishCaptures(succeeding: [1])
+    fake.manager.deactivate()
+    fake.manager.refresh()
+    check("解除後の画面変更では何も出さない", fake.visible.isEmpty)
+
     // 自動モザイクの判定
     check("0 分ではかけない", !IdleMonitor.shouldActivate(idleSeconds: 9999, minutes: 0))
     check("5 分ちょうどでかける",
@@ -163,6 +197,9 @@ func runChecks() async {
 
 Task { @MainActor in
     await runChecks()
+    // 検査で書いた設定を残さない（アプリ本体の設定とは保存先が別）
+    UserDefaults.standard.removePersistentDomain(forName: ProcessInfo.processInfo.processName)
+    UserDefaults.standard.synchronize()
     print(failures == 0 ? "すべて通過" : "\(failures) 件失敗")
     exit(failures == 0 ? 0 : 1)
 }

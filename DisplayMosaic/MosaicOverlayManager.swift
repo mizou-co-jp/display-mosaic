@@ -26,9 +26,11 @@ final class MosaicOverlayManager {
 
     private(set) var overlayWindows: [MosaicOverlayWindow] = []
     private let environment: Environment
+    private var screenObservers = Set<AnyCancellable>()
 
     init(environment: Environment) {
         self.environment = environment
+        observeScreenChanges()
     }
 
     func activate() {
@@ -54,6 +56,41 @@ final class MosaicOverlayManager {
         isActive = false
     }
 
+    /// 今つながっている画面に合わせて覆い直す
+    func refresh() {
+        guard isActive else { return }
+
+        var remaining = overlayWindows
+        overlayWindows = environment.displays().map { display in
+            guard let index = remaining.firstIndex(where: { $0.display.id == display.id }) else {
+                return makeWindow(for: display)
+            }
+            let window = remaining.remove(at: index)
+            window.move(to: display)
+            return window
+        }
+        showWindows()
+        remaining.forEach(environment.hide)
+        overlayWindows.filter(\.needsImage).forEach(loadMosaic)
+    }
+
+    private func observeScreenChanges() {
+        let workspace = NSWorkspace.shared.notificationCenter
+        Publishers.MergeMany(
+            // 画面の抜き差し・解像度や並びの変更
+            NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification),
+            // スリープや別のユーザーからの復帰
+            workspace.publisher(for: NSWorkspace.didWakeNotification),
+            workspace.publisher(for: NSWorkspace.screensDidWakeNotification),
+            workspace.publisher(for: NSWorkspace.sessionDidBecomeActiveNotification)
+        )
+        .receive(on: RunLoop.main)
+        .sink { [weak self] _ in
+            MainActor.assumeIsolated { self?.refresh() }
+        }
+        .store(in: &screenObservers)
+    }
+
     private func makeWindow(for display: Display) -> MosaicOverlayWindow {
         MosaicOverlayWindow(display: display) { [weak self] in self?.deactivate() }
     }
@@ -71,10 +108,12 @@ final class MosaicOverlayManager {
         let strength = settings.strength
         let windowID = CGWindowID(max(window.windowNumber, 0))
 
+        let loadID = window.beginLoading()
+
         Task {
             let image = await environment.capture(window.display, windowID, type, strength)
-            // 取り込み中に解除された（または解除後にかけ直された）窓には何もしない
-            guard overlayWindows.contains(where: { $0 === window }) else { return }
+            // 取り込み中に解除・かけ直し・画面の変更があった古い結果は使わない
+            guard overlayWindows.contains(where: { $0 === window }), window.loadID == loadID else { return }
 
             if let image {
                 window.show(image: image)

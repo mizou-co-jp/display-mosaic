@@ -7,7 +7,11 @@ import Carbon.HIToolbox
 /// 前面のアプリを切り替えないため、解除すると元のアプリの操作へそのまま戻る
 final class MosaicOverlayWindow: NSPanel {
 
-    let display: Display
+    private(set) var display: Display
+    /// 絵がまだ無い、または画面の大きさが変わって取り込み直しが要る
+    private(set) var needsImage = true
+    /// 最後に始めた取り込みの番号
+    private(set) var loadID = 0
     let overlayView = MosaicOverlayView()
 
     private let onDismiss: () -> Void
@@ -53,7 +57,20 @@ final class MosaicOverlayWindow: NSPanel {
         }
     }
 
+    func beginLoading() -> Int {
+        loadID += 1
+        return loadID
+    }
+
+    /// 画面の位置や大きさの変更に合わせる。新しい絵が入るまでは今の絵で隠し続ける
+    func move(to display: Display) {
+        if display.frame.size != self.display.frame.size { needsImage = true }
+        self.display = display
+        setFrame(display.frame, display: true)
+    }
+
     func show(image: CGImage) {
+        needsImage = false
         overlayView.imageView.image = NSImage(cgImage: image, size: display.frame.size)
         overlayView.messageLabel.isHidden = true
     }

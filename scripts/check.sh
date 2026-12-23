@@ -5,7 +5,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 WORK="$(mktemp -d)"
-# 設定の保存先は実行ファイル名で決まる。アプリの設定とは別物なので、終わったら消す
+# 設定の保存先は実行ファイル名で決まる。アプリの設定と混ざらない名前にする
 NAME="DisplayMosaicCheck"
 trap 'rm -rf "${WORK}"; defaults delete "${NAME}" >/dev/null 2>&1 || true' EXIT
 
