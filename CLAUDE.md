@@ -19,9 +19,21 @@
 xcodebuild -scheme DisplayMosaic -configuration Release build
 ```
 
+## Checks
+
+```bash
+./scripts/check.sh
+```
+
+Runs the overlay, filter and idle logic without showing a window or capturing the screen. Screens, capture and the Esc hot key are replaced through `MosaicOverlayManager.Environment`.
+
 ## Key Architecture Notes
 
 - `NSApplication.delegate` is `weak` — the `AppDelegate` must be held by a global variable in `main.swift`
 - Overlay windows must use `orderOut()` instead of `close()` to avoid process termination
+- `activate()` covers every display with an opaque window first, then captures and swaps in the mosaic image. A failed capture must keep the cover — never leave a display visible while `isActive` is true
+- Overlay windows are `.nonactivatingPanel`, so the frontmost app does not change. Esc is also registered as a hot key, only while the mosaic is on
+- Capture uses ScreenCaptureKit on macOS 14+, `CGWindowListCreateImage` on macOS 13
+- The version lives only in `project.pbxproj` (`MARKETING_VERSION` / `CURRENT_PROJECT_VERSION`); `Info.plist` refers to it
 - Menu bar icon uses a template image from Asset Catalog (`MenuBarIcon`)
 - Login item uses `SMAppService.mainApp`
