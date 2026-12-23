@@ -9,6 +9,7 @@
 "enable_mosaic" = "モザイクを有効にする";
 "disable_mosaic" = "モザイクを解除";
 "press_esc_to_dismiss" = "Escキーで解除できます";
+"dismiss_mosaic_button" = "モザイクを解除（Esc）";
 "auto_mosaic" = "自動モザイク";
 "off" = "しない";
 "minutes_format" = "%d分";

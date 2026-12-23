@@ -1,21 +1,24 @@
 import AppKit
+import Combine
 import SwiftUI
 
+@MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
 
     private var statusItem: NSStatusItem!
     private let popover = NSPopover()
+    private var overlayObserver: AnyCancellable?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
         setupStatusItem()
         setupPopover()
-        ScreenRecordingPermission.requestIfNeeded()
 
-        // 設定が有効なら自動モザイク監視を開始
-        if MosaicSettings.shared.autoMosaicEnabled {
-            IdleMonitor.shared.startMonitoring()
-        }
+        // 起動時に「しない」でも、後から設定を変えたら監視が始まるよう必ず用意する
+        IdleMonitor.shared.observeSettings()
+
+        // 案内を閉じるまで先へ進まないので、最後に呼ぶ
+        ScreenRecordingPermission.requestIfNeeded()
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
@@ -43,6 +46,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         popover.contentViewController = hostingController
         popover.behavior = .transient
         popover.delegate = self
+
+        // モザイクをかけるときは、設定の画面が残らないよう動きを付けずに閉じる
+        overlayObserver = MosaicOverlayManager.shared.$isActive
+            .filter { $0 }
+            .sink { [weak self] _ in
+                guard let self, self.popover.isShown else { return }
+                self.popover.animates = false
+                self.popover.close()
+                self.popover.animates = true
+            }
     }
 
     @objc private func togglePopover() {

@@ -18,6 +18,8 @@
 		A1000000000000000000000A /* ScreenRecordingPermission.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000C; };
 		A1000000000000000000000B /* IdleMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000D; };
 		A1000000000000000000000C /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000E; };
+		A1000000000000000000001F /* MosaicFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001F; };
+		A1000000000000000000002F /* EscapeHotKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000002F; };
 /* End PBXBuildFile section */
 
 /* Begin PBXVariantGroup section */
@@ -48,6 +50,8 @@
 		A2000000000000000000000F /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		A20000000000000000000010 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/Localizable.strings; sourceTree = "<group>"; };
 		A30000000000000000000001 /* DisplayMosaic.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DisplayMosaic.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A2000000000000000000001F /* MosaicFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MosaicFilter.swift; sourceTree = "<group>"; };
+		A2000000000000000000002F /* EscapeHotKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EscapeHotKey.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -83,6 +87,8 @@
 				A20000090000000000000009 /* Info.plist */,
 				A2000000000000000000000A /* DisplayMosaic.entitlements */,
 				A2000000000000000000000C /* ScreenRecordingPermission.swift */,
+				A2000000000000000000001F /* MosaicFilter.swift */,
+				A2000000000000000000002F /* EscapeHotKey.swift */,
 				A2000000000000000000000D /* IdleMonitor.swift */,
 				A2000000000000000000000E /* Localizable.strings */,
 			);
@@ -176,6 +182,8 @@
 				A10000060000000000000006 /* MosaicOverlayManager.swift in Sources */,
 				A10000070000000000000007 /* SettingsView.swift in Sources */,
 				A1000000000000000000000A /* ScreenRecordingPermission.swift in Sources */,
+				A1000000000000000000001F /* MosaicFilter.swift in Sources */,
+				A1000000000000000000002F /* EscapeHotKey.swift in Sources */,
 				A1000000000000000000000B /* IdleMonitor.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -243,7 +251,7 @@
 				CODE_SIGN_ENTITLEMENTS = DisplayMosaic/DisplayMosaic.entitlements;
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 9;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = DisplayMosaic/Info.plist;
@@ -251,7 +259,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.2.2;
+				MARKETING_VERSION = 1.2.3;
 				PRODUCT_BUNDLE_IDENTIFIER = jp.co.mizou.DisplayMosaic;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -266,7 +274,7 @@
 				CODE_SIGN_ENTITLEMENTS = DisplayMosaic/DisplayMosaic.entitlements;
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 9;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = DisplayMosaic/Info.plist;
@@ -274,7 +282,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.2.2;
+				MARKETING_VERSION = 1.2.3;
 				PRODUCT_BUNDLE_IDENTIFIER = jp.co.mizou.DisplayMosaic;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;

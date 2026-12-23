@@ -30,7 +30,8 @@
 
 - **Menu Bar Resident** — No dock icon, quick access from the menu bar
 - **One-Click Mosaic** — Apply mosaic to the entire screen with a single button
-- **Escape to Dismiss** — Instantly remove the mosaic with one key press
+- **Escape to Dismiss** — Remove the mosaic with one key press, or move the mouse and click the button that appears
+- **Covers First** — Every display is hidden behind an opaque cover before it is captured; if a capture fails, the cover stays
 - **3 Mosaic Effects**
   - Pixellate (blocky / dot-style)
   - Gaussian Blur
@@ -79,7 +80,7 @@ xcodebuild -scheme DisplayMosaic -configuration Release build
 2. Click the icon to open the settings popover
 3. Select mosaic type and adjust intensity
 4. Click "Enable Mosaic"
-5. Press **Escape** to dismiss
+5. Press **Escape** to dismiss, or move the mouse and click "Dismiss Mosaic (Esc)"
 
 ---
 
@@ -91,7 +92,8 @@ macOS のディスプレイ全体にモザイクをかけるメニューバー�
 
 - **メニューバー常駐** — ドックに表示されず、メニューバーから素早くアクセス
 - **ワンクリックでモザイク** — ボタン一つで画面全体にモザイクを適用
-- **Escape キーで解除** — キーボード一つで即座にモザイクを解除
+- **Escape キーで解除** — Escape キーを押すか、マウスを動かすと出るボタンで解除
+- **先に覆う** — 画面を取り込む前に不透明の板で隠し、取り込みに失敗した画面は板のまま隠し続けます
 - **3 種類のモザイクエフェクト**
   - ピクセレート（ドット風）
   - ぼかし（ガウスぼかし）

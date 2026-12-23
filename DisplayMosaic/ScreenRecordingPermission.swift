@@ -3,8 +3,18 @@ import CoreGraphics
 
 enum ScreenRecordingPermission {
 
+    private static let didRequestKey = "didRequestScreenCaptureAccess"
+
+    /// 許可が無ければ求める。初回はシステムの確認、2 回目以降は設定画面への案内を出す
+    /// （システムの確認は一度しか出ないため）
     static func requestIfNeeded() {
         guard !hasPermission() else { return }
+
+        if !UserDefaults.standard.bool(forKey: didRequestKey) {
+            UserDefaults.standard.set(true, forKey: didRequestKey)
+            CGRequestScreenCaptureAccess()
+            return
+        }
 
         let alert = NSAlert()
         alert.messageText = NSLocalizedString("screen_recording_required", comment: "")
@@ -19,9 +29,10 @@ enum ScreenRecordingPermission {
         }
     }
 
+    /// 確認の画面を出さずに、許可の有無だけを調べる。
+    /// 試しに取り込む方法は、許可が無くても壁紙だけの画像が返るので判定に使えない
     static func hasPermission() -> Bool {
-        let testImage = CGDisplayCreateImage(CGMainDisplayID())
-        return testImage != nil
+        CGPreflightScreenCaptureAccess()
     }
 
     private static func openScreenRecordingSettings() {
