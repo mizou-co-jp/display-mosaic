@@ -96,9 +96,6 @@ struct SettingsView: View {
                         .font(.caption)
                         .foregroundColor(.secondary)
                     Slider(value: $settings.autoMosaicMinutes, in: 0...30, step: 1)
-                        .onChange(of: settings.autoMosaicMinutes) { newValue in
-                            settings.autoMosaicEnabled = newValue > 0
-                        }
                     Text(String(format: NSLocalizedString("minutes_format", comment: ""), 30))
                         .font(.caption)
                         .foregroundColor(.secondary)

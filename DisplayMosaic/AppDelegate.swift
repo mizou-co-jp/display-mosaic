@@ -11,10 +11,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         setupStatusItem()
         setupPopover()
 
-        // 設定が有効なら自動モザイク監視を開始
-        if MosaicSettings.shared.autoMosaicEnabled {
-            IdleMonitor.shared.startMonitoring()
-        }
+        // 起動時に「しない」でも、後から設定を変えたら監視が始まるよう必ず用意する
+        IdleMonitor.shared.observeSettings()
 
         // 案内を閉じるまで先へ進まないので、最後に呼ぶ
         ScreenRecordingPermission.requestIfNeeded()

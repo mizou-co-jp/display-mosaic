@@ -28,13 +28,12 @@ final class MosaicSettings: ObservableObject {
         didSet { UserDefaults.standard.set(strength, forKey: "mosaicStrength") }
     }
 
-    @Published var autoMosaicEnabled: Bool {
-        didSet { UserDefaults.standard.set(autoMosaicEnabled, forKey: "autoMosaicEnabled") }
-    }
-
     @Published var autoMosaicMinutes: Double {
         didSet { UserDefaults.standard.set(autoMosaicMinutes, forKey: "autoMosaicMinutes") }
     }
+
+    /// 自動モザイクの有効・無効は分数だけで決まる（0 分は「しない」）
+    var autoMosaicEnabled: Bool { autoMosaicMinutes > 0 }
 
     private init() {
         let savedType = UserDefaults.standard.string(forKey: "mosaicType") ?? ""
@@ -44,6 +43,5 @@ final class MosaicSettings: ObservableObject {
         let savedMinutes = UserDefaults.standard.object(forKey: "autoMosaicMinutes") != nil
             ? UserDefaults.standard.double(forKey: "autoMosaicMinutes") : 0
         self.autoMosaicMinutes = savedMinutes
-        self.autoMosaicEnabled = savedMinutes > 0
     }
 }
